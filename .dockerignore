@@ -1,0 +1,1 @@
+.venv\n.git\n__pycache__\n*.db\n.env\n.pytest_cache\n
