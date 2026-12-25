@@ -15,9 +15,11 @@ _AUTH_CSS = """
 .stApp:has(.auth-page) h1,.stApp:has(.auth-page) h2,.stApp:has(.auth-page) h3 { font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em; }
 .stApp:has(.auth-page) [data-testid="stTextInput"] input { height:3rem;border-radius:11px;border:1px solid #dbe3ef;background:#fff; }
 .stApp:has(.auth-page) [data-testid="stTextInput"] input:focus { border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe; }
-.stApp:has(.auth-page) [data-testid="stButton"] button,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button { min-height:45px;border-radius:11px;font-weight:700;transition:transform .2s ease,box-shadow .2s ease; }
+.stApp:has(.auth-page) [data-testid="stButton"] button,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button { min-height:45px;border:1px solid #bfdbfe!important;border-radius:11px!important;background:#fff!important;color:#1d4ed8!important;font-weight:700;transition:transform .2s ease,box-shadow .2s ease; }
 .stApp:has(.auth-page) [data-testid="stButton"] button:hover,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button:hover { transform:translateY(-1px);box-shadow:0 9px 20px #2563eb1c; }
-.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind="primary"] { color:white;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:0; }
+.stApp:has(.auth-page) [data-testid="stButton"] button[kind*="primary"],.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind*="primary"] { color:#fff!important;background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;border:0!important;box-shadow:0 8px 18px #2563eb30; }
+.stApp:has(.auth-page) [data-testid="stTextInput"] input { color:#1e293b!important; }
+.stApp:has(.auth-page) [data-testid="stTextInput"] input::placeholder { color:#94a3b8!important;opacity:1; }
 .stApp:has(.auth-page) [data-testid="stVerticalBlockBorderWrapper"] { border:1px solid #e2e8f0;border-radius:22px;background:#fff;box-shadow:0 24px 65px #0f172a10;padding:1.25rem 1.5rem; }
 .auth-page { height:0;overflow:hidden; }
 .auth-brand { display:flex;align-items:center;gap:.65rem;color:#0f172a;font:800 1.03rem 'Manrope',sans-serif; }
