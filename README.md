@@ -29,6 +29,8 @@ Copy-Item .env.example .env
 
 Set `GROQ_API_KEY` and `BEY_API_KEY` in `.env` or the terminal environment. The backend loads the project `.env` at startup. Groq speech fallback settings (`GROQ_STT_MODEL`, `GROQ_TTS_MODEL`, and `GROQ_TTS_VOICE`) are shown in `.env.example`. Beyond Presence creates an interviewer agent for each video interview; provider plan/usage limits apply.
 
+For deployments where Streamlit and FastAPI run as separate services, set `API_BASE_URL` in the Streamlit service's environment to the publicly reachable FastAPI base URL (for example, `https://your-api-host.example.com`, without a trailing slash). Both login/signup and interview API calls use this setting. The default `http://127.0.0.1:8000` is for local development or the included single-container Docker setup only. Deploy the FastAPI backend as well as the Streamlit frontend; setting this value does not itself host the backend.
+
 ## Run
 
 Terminal 1:

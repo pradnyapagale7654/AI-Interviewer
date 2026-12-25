@@ -2,8 +2,9 @@
 
 import httpx
 import streamlit as st
+from app.config import API_BASE_URL
 
-AUTH_API_URL = "http://127.0.0.1:8000/auth"
+AUTH_API_URL = f"{API_BASE_URL}/auth"
 
 _AUTH_CSS = """
 <style>
@@ -63,7 +64,7 @@ def _request_auth(endpoint: str, payload: dict) -> tuple[dict | None, str | None
     try:
         response = httpx.post(f"{AUTH_API_URL}/{endpoint}", json=payload, timeout=12)
     except httpx.RequestError:
-        return None, "Could not reach the account service. Please make sure the backend is running and try again."
+        return None, f"Could not reach the account service at {API_BASE_URL}. Check the backend and API_BASE_URL deployment setting."
 
     if response.is_error:
         try:

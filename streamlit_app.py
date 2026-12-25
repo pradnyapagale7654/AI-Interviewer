@@ -5,9 +5,10 @@ import httpx
 import streamlit as st
 from streamlit_webrtc import WebRtcMode, webrtc_streamer
 from app.auth_pages import render_login_page, render_signup_page
+from app.config import API_BASE_URL
 from app.landing_page import render_landing_page
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = API_BASE_URL
 
 st.set_page_config(page_title="AI Interviewer", page_icon="✦", layout="wide")
 st.markdown("""
@@ -138,7 +139,7 @@ def api(method: str, path: str, **kwargs):
             return None
         return response.json()
     except httpx.RequestError:
-        st.error("Cannot reach the API. Start FastAPI on http://127.0.0.1:8000.")
+        st.error(f"Cannot reach the API at {API_URL}. Check that the backend is running and API_BASE_URL is set correctly.")
         return None
 
 def api_audio(path: str):
@@ -153,7 +154,7 @@ def api_audio(path: str):
             return None
         return response.content
     except httpx.RequestError:
-        st.error("Cannot reach the API. Start FastAPI on http://127.0.0.1:8000.")
+        st.error(f"Cannot reach the API at {API_URL}. Check that the backend is running and API_BASE_URL is set correctly.")
         return None
 
 if st.session_state.step == 0:
