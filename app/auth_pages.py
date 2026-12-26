@@ -15,6 +15,7 @@ _AUTH_CSS = """
 .stApp:has(.auth-page) .stMarkdown { font-family:'DM Sans',sans-serif; }
 .stApp:has(.auth-page) h1,.stApp:has(.auth-page) h2,.stApp:has(.auth-page) h3 { font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em; }
 .stApp:has(.auth-page) [data-testid="stTextInput"] input { height:3rem;border-radius:11px;border:1px solid #dbe3ef;background:#fff; }
+.stApp:has(.auth-page) [data-testid="stWidgetLabel"],.stApp:has(.auth-page) [data-testid="stWidgetLabel"] p,.stApp:has(.auth-page) [data-testid="stWidgetLabel"] label { color:#334155!important; }
 .stApp:has(.auth-page) [data-testid="stTextInput"] input:focus { border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe; }
 .stApp:has(.auth-page) [data-testid="stButton"] button,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button { min-height:45px;border:1px solid #bfdbfe!important;border-radius:11px!important;background:#fff!important;color:#1d4ed8!important;font-weight:700;transition:transform .2s ease,box-shadow .2s ease; }
 .stApp:has(.auth-page) [data-testid="stButton"] button:hover,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button:hover { transform:translateY(-1px);box-shadow:0 9px 20px #2563eb1c; }
@@ -54,6 +55,7 @@ def _switch_view(view: str) -> None:
 def _enter_demo() -> None:
     st.session_state.demo_mode = True
     st.session_state.authenticated = False
+    st.session_state.auth_token = None
     st.session_state.auth_user_id = None
     st.session_state.auth_user_name = None
     st.session_state.auth_user_email = None
@@ -62,7 +64,7 @@ def _enter_demo() -> None:
 
 def _request_auth(endpoint: str, payload: dict) -> tuple[dict | None, str | None]:
     try:
-        response = httpx.post(f"{AUTH_API_URL}/{endpoint}", json=payload, timeout=12)
+        response = httpx.post(f"{AUTH_API_URL}/{endpoint}", json=payload, timeout=65)
     except httpx.RequestError:
         return None, f"Could not reach the account service at {API_BASE_URL}. Check the backend and API_BASE_URL deployment setting."
 
@@ -77,7 +79,7 @@ def _request_auth(endpoint: str, payload: dict) -> tuple[dict | None, str | None
         result = response.json()
     except ValueError:
         return None, "The account service returned an unexpected response. Please try again."
-    if not isinstance(result, dict) or not {"id", "name", "email"}.issubset(result):
+    if not isinstance(result, dict) or not {"id", "name", "email", "access_token"}.issubset(result):
         return None, "The account service returned an unexpected response. Please try again."
     return result, None
 

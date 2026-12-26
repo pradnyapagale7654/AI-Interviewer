@@ -55,7 +55,7 @@ background: linear-gradient(135deg,#172554,#3b82f6); color:white; font-size:60px
 </style>
 """, unsafe_allow_html=True)
 
-for key, default in {"profile_id": None, "resume_id": None, "interview_id": None, "question": None, "question_audio": None, "question_audio_id": None, "video_agent": None, "video_agent_interview_id": None, "step": 0, "mode": None, "app_view": "landing", "authenticated": False, "demo_mode": False, "auth_user_id": None, "auth_user_name": None, "auth_user_email": None, "last_priya_question_id": None}.items():
+for key, default in {"profile_id": None, "resume_id": None, "interview_id": None, "question": None, "question_audio": None, "question_audio_id": None, "video_agent": None, "video_agent_interview_id": None, "step": 0, "mode": None, "app_view": "landing", "authenticated": False, "demo_mode": False, "auth_token": None, "auth_user_id": None, "auth_user_name": None, "auth_user_email": None, "last_priya_question_id": None}.items():
     if key not in st.session_state:
         st.session_state[key] = default
 
@@ -68,6 +68,7 @@ if st.session_state.app_view == "login":
     if account:
         st.session_state.authenticated = True
         st.session_state.demo_mode = False
+        st.session_state.auth_token = account["access_token"]
         st.session_state.auth_user_id = account["id"]
         st.session_state.auth_user_name = account["name"]
         st.session_state.auth_user_email = account["email"]
@@ -80,6 +81,7 @@ if st.session_state.app_view == "signup":
     if account:
         st.session_state.authenticated = True
         st.session_state.demo_mode = False
+        st.session_state.auth_token = account["access_token"]
         st.session_state.auth_user_id = account["id"]
         st.session_state.auth_user_name = account["name"]
         st.session_state.auth_user_email = account["email"]
@@ -102,6 +104,7 @@ if st.session_state.demo_mode:
     )
     if st.button("Exit demo", key="exit_demo"):
         st.session_state.demo_mode = False
+        st.session_state.auth_token = None
         st.session_state.app_view = "landing"
         st.rerun()
 elif st.session_state.authenticated:
@@ -111,6 +114,7 @@ elif st.session_state.authenticated:
     with account_right:
         if st.button("Log out", key="logout"):
             st.session_state.authenticated = False
+            st.session_state.auth_token = None
             st.session_state.auth_user_id = None
             st.session_state.auth_user_name = None
             st.session_state.auth_user_email = None
@@ -127,10 +131,35 @@ st.progress((st.session_state.step + 1) / len(steps))
 st.write("  →  ".join([f"**{name}**" if i == st.session_state.step else name for i, name in enumerate(steps)]))
 
 
+def _auth_headers() -> dict[str, str] | None:
+    token = st.session_state.get("auth_token")
+    if not token and st.session_state.demo_mode:
+        try:
+            response = httpx.post(f"{API_URL}/auth/demo", timeout=65)
+            response.raise_for_status()
+            token = response.json().get("access_token")
+            if token:
+                st.session_state.auth_token = token
+        except (httpx.RequestError, httpx.HTTPStatusError, ValueError):
+            st.error(f"Cannot reach the API at {API_URL}. Check that the backend is running and API_BASE_URL is set correctly.")
+            return None
+    if not token:
+        st.error("Your session is missing or expired. Please log in again or restart demo mode.")
+        return None
+    return {"Authorization": f"Bearer {token}"}
+
+
 def api(method: str, path: str, **kwargs):
+    headers = dict(kwargs.pop("headers", None) or {})
+    auth_headers = _auth_headers()
+    if auth_headers is None:
+        return None
+    headers.update(auth_headers)
     try:
-        response = httpx.request(method, f"{API_URL}{path}", timeout=35, **kwargs)
+        response = httpx.request(method, f"{API_URL}{path}", headers=headers, timeout=65, **kwargs)
         if response.is_error:
+            if response.status_code == 401:
+                st.session_state.auth_token = None
             try:
                 detail = response.json().get("error", {}).get("message", response.text)
             except Exception:
@@ -143,9 +172,14 @@ def api(method: str, path: str, **kwargs):
         return None
 
 def api_audio(path: str):
+    auth_headers = _auth_headers()
+    if auth_headers is None:
+        return None
     try:
-        response = httpx.get(f"{API_URL}{path}", timeout=60)
+        response = httpx.get(f"{API_URL}{path}", headers=auth_headers, timeout=65)
         if response.is_error:
+            if response.status_code == 401:
+                st.session_state.auth_token = None
             try:
                 detail = response.json().get("error", {}).get("message", response.text)
             except Exception:

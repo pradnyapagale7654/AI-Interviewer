@@ -205,6 +205,7 @@ def _start_demo() -> None:
     """Open the existing interview workflow in its no-account demo mode."""
     st.session_state.demo_mode = True
     st.session_state.authenticated = False
+    st.session_state.auth_token = None
     st.session_state.auth_user_id = None
     st.session_state.auth_user_name = None
     st.session_state.auth_user_email = None

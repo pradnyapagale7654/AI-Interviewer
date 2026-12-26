@@ -1,14 +1,36 @@
-__pycache__/\n*.py[cod]\n.venv/\n.env\n*.db\nuploads/*\n!uploads/.gitkeep\n.pytest_cache/\n
-# Environment variables
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+secrets.toml
 
 # Python
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
 .venv/
 venv/
+.pytest_cache/
+
+# Local databases
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Uploaded documents
+uploads/*
+!uploads/.gitkeep
+
+# Backups
+*backup*/
+*.bak
+*.backup
+*.zip
 
 # Streamlit
 .streamlit/secrets.toml

@@ -1,20 +1,19 @@
-import os
-import shutil
+import tempfile
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, Form, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
-from app.database import Base, engine, get_db
+from app.database import ensure_schema, get_db
 from app import models
-from app.auth_routes import router as auth_router
+from app.auth_routes import SessionIdentity, require_session, router as auth_router
 from app.schemas import (
     ProfileCreate, ProfileOut, ResumeOut, ResumeCorrection,
     InterviewCreate, InterviewOut, AnswerCreate, QuestionOut,
     AnswerNextOut, ReportOut,
 )
-from app.config import MAX_UPLOAD_MB, MAX_QUESTIONS, MAX_FOLLOWUPS
+from app.config import CORS_ORIGINS, MAX_UPLOAD_MB, MAX_QUESTIONS, MAX_FOLLOWUPS
 from app.services.resume_parser import extract_resume, sanitize_filename, ALLOWED_EXTENSIONS
 from app.services.llm import (
     generate_question,
@@ -26,12 +25,16 @@ from app.services.llm import (
 )
 from app.services.avatar import AvatarUnavailable, create_interview_agent, delete_agent, fetch_agent_transcript
 
-Base.metadata.create_all(bind=engine)
-UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
+ensure_schema()
 
 app = FastAPI(title="AI Interviewer", version="1.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:8501"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 app.include_router(auth_router)
 
 @app.exception_handler(HTTPException)
@@ -47,25 +50,59 @@ MOCK_QUESTION_BANK = [
     ("Behavioral scenario", "Tell me about a time you worked under pressure or received difficult feedback."),
 ]
 
+def _assert_profile_owner(profile: models.Profile, session: SessionIdentity) -> None:
+    if not profile.owner_key or profile.owner_key != session.owner_key:
+        raise HTTPException(403, "You do not have access to this resource")
+
+def _get_owned_profile(db: Session, profile_id: int, session: SessionIdentity) -> models.Profile:
+    profile = db.get(models.Profile, profile_id)
+    if not profile:
+        raise HTTPException(404, "Profile not found")
+    _assert_profile_owner(profile, session)
+    return profile
+
+def _get_owned_resume(db: Session, resume_id: int, session: SessionIdentity) -> models.Resume:
+    resume = db.get(models.Resume, resume_id)
+    if not resume:
+        raise HTTPException(404, "Resume not found")
+    _get_owned_profile(db, resume.profile_id, session)
+    return resume
+
+@app.get("/")
+def root():
+    return {"service": "AI Interviewer API", "status": "ok", "docs": "/docs"}
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
 
 @app.post("/profiles", response_model=ProfileOut)
-def create_profile(payload: ProfileCreate, db: Session = Depends(get_db)):
-    profile = models.Profile(name=payload.name.strip(), role=payload.role.strip())
+def create_profile(
+    payload: ProfileCreate,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    profile = models.Profile(
+        owner_key=session.owner_key,
+        name=payload.name.strip(),
+        role=payload.role.strip(),
+    )
     db.add(profile)
     db.commit()
     db.refresh(profile)
     return profile
 
 @app.post("/resumes", response_model=ResumeOut)
-async def upload_resume(profile_id: int = Form(...), consent: bool = Form(...), file: UploadFile = File(...), db: Session = Depends(get_db)):
+async def upload_resume(
+    profile_id: int = Form(...),
+    consent: bool = Form(...),
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
     if not consent:
         raise HTTPException(400, "Consent is required before resume processing")
-    profile = db.get(models.Profile, profile_id)
-    if not profile:
-        raise HTTPException(404, "Profile not found")
+    _get_owned_profile(db, profile_id, session)
     safe_name = sanitize_filename(file.filename or "resume")
     suffix = Path(safe_name).suffix.lower()
     if suffix not in ALLOWED_EXTENSIONS:
@@ -73,34 +110,75 @@ async def upload_resume(profile_id: int = Form(...), consent: bool = Form(...), 
     content = await file.read()
     if len(content) > MAX_UPLOAD_MB * 1024 * 1024:
         raise HTTPException(413, f"Resume exceeds the {MAX_UPLOAD_MB} MB limit")
-    temp_path = UPLOAD_DIR / f"{profile_id}_{safe_name}"
-    temp_path.write_bytes(content)
+    temp_path = None
     try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
+            temp_file.write(content)
+            temp_path = Path(temp_file.name)
         text = extract_resume(str(temp_path))
     except ValueError as exc:
-        temp_path.unlink(missing_ok=True)
         raise HTTPException(422, str(exc))
+    finally:
+        if temp_path is not None:
+            temp_path.unlink(missing_ok=True)
+    content_type = (
+        file.content_type
+        or ("application/pdf" if suffix == ".pdf" else "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    )
     resume = models.Resume(profile_id=profile_id, extracted_text=text, corrected_summary=text[:2500])
     db.add(resume)
+    db.flush()
+    db.add(
+        models.ResumeFile(
+            resume_id=resume.id,
+            filename=safe_name,
+            content_type=content_type,
+            file_size=len(content),
+            file_data=content,
+        )
+    )
     db.commit()
     db.refresh(resume)
     return resume
 
+@app.get("/resumes/{resume_id}/file")
+def download_resume_file(
+    resume_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    _get_owned_resume(db, resume_id, session)
+    stored = db.get(models.ResumeFile, resume_id)
+    if not stored:
+        raise HTTPException(404, "Stored resume file not found")
+    return Response(
+        content=stored.file_data,
+        media_type=stored.content_type,
+        headers={"Content-Disposition": f'attachment; filename="{stored.filename}"'},
+    )
+
 @app.patch("/resumes/{resume_id}", response_model=ResumeOut)
-def correct_resume(resume_id: int, payload: ResumeCorrection, db: Session = Depends(get_db)):
-    resume = db.get(models.Resume, resume_id)
-    if not resume:
-        raise HTTPException(404, "Resume not found")
+def correct_resume(
+    resume_id: int,
+    payload: ResumeCorrection,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    resume = _get_owned_resume(db, resume_id, session)
     resume.corrected_summary = payload.corrected_summary.strip()
     db.commit()
     db.refresh(resume)
     return resume
 
 @app.post("/interviews", response_model=InterviewOut)
-def create_interview(payload: InterviewCreate, db: Session = Depends(get_db)):
-    profile = db.get(models.Profile, payload.profile_id)
+def create_interview(
+    payload: InterviewCreate,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    profile = _get_owned_profile(db, payload.profile_id, session)
     resume = db.get(models.Resume, payload.resume_id)
-    if not profile or not resume:
+    if not resume:
         raise HTTPException(404, "Profile or resume not found")
     if resume.profile_id != profile.id:
         raise HTTPException(403, "Resume does not belong to this profile")
@@ -110,10 +188,11 @@ def create_interview(payload: InterviewCreate, db: Session = Depends(get_db)):
     db.refresh(interview)
     return interview
 
-def get_interview(db: Session, interview_id: int):
+def get_interview(db: Session, interview_id: int, session: SessionIdentity):
     interview = db.get(models.Interview, interview_id)
     if not interview:
         raise HTTPException(404, "Interview not found")
+    _get_owned_profile(db, interview.profile_id, session)
     return interview
 
 async def make_question(db: Session, interview: models.Interview, sequence: int, is_followup: bool = False):
@@ -137,8 +216,12 @@ async def make_question(db: Session, interview: models.Interview, sequence: int,
     return question
 
 @app.post("/interviews/{interview_id}/start", response_model=QuestionOut)
-async def start_interview(interview_id: int, db: Session = Depends(get_db)):
-    interview = get_interview(db, interview_id)
+async def start_interview(
+    interview_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    interview = get_interview(db, interview_id, session)
     existing = db.query(models.Question).filter_by(interview_id=interview.id).count()
     if existing:
         latest = db.query(models.Question).filter_by(interview_id=interview.id).order_by(models.Question.sequence.desc()).first()
@@ -149,8 +232,13 @@ async def start_interview(interview_id: int, db: Session = Depends(get_db)):
     return question
 
 @app.post("/interviews/{interview_id}/answers", response_model=AnswerNextOut)
-async def submit_answer(interview_id: int, payload: AnswerCreate, db: Session = Depends(get_db)):
-    interview = get_interview(db, interview_id)
+async def submit_answer(
+    interview_id: int,
+    payload: AnswerCreate,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    interview = get_interview(db, interview_id, session)
     if interview.status in {"finished", "completed"}:
         raise HTTPException(409, "Interview is already finished")
     questions = db.query(models.Question).filter_by(interview_id=interview.id).order_by(models.Question.sequence.desc()).all()
@@ -180,8 +268,12 @@ async def submit_answer(interview_id: int, payload: AnswerCreate, db: Session = 
     return {"question": next_q, "progress": {"answered": answered_count, "main_questions": main_count, "main_limit": MAX_QUESTIONS, "followups": followup_count, "followup_limit": MAX_FOLLOWUPS}}
 
 @app.post("/interviews/{interview_id}/avatar")
-async def avatar(interview_id: int, db: Session = Depends(get_db)):
-    interview = get_interview(db, interview_id)
+async def avatar(
+    interview_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    interview = get_interview(db, interview_id, session)
     if interview.mode != "video":
         raise HTTPException(409, "A video avatar can only be started for a video interview")
     avatar_session = db.get(models.AvatarSession, interview.id)
@@ -203,8 +295,12 @@ async def avatar(interview_id: int, db: Session = Depends(get_db)):
     return {"available": True, "mode": "beyond_presence", **agent}
 
 @app.get("/interviews/{interview_id}/question-audio")
-async def question_audio(interview_id: int, db: Session = Depends(get_db)):
-    interview = get_interview(db, interview_id)
+async def question_audio(
+    interview_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    interview = get_interview(db, interview_id, session)
     question = db.query(models.Question).filter_by(interview_id=interview.id).order_by(models.Question.sequence.desc()).first()
     if not question:
         raise HTTPException(404, "There is no interview question to speak")
@@ -215,8 +311,13 @@ async def question_audio(interview_id: int, db: Session = Depends(get_db)):
     return Response(content=audio_result, media_type="audio/mpeg", headers={"Cache-Control": "no-store"})
 
 @app.post("/interviews/{interview_id}/transcribe")
-async def transcribe_answer(interview_id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
-    get_interview(db, interview_id)
+async def transcribe_answer(
+    interview_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    get_interview(db, interview_id, session)
     allowed_types = {"audio/wav", "audio/x-wav", "audio/webm", "audio/ogg", "audio/mpeg", "audio/mp4", "audio/x-m4a"}
     if file.content_type not in allowed_types:
         raise HTTPException(415, "Use a WAV, WebM, OGG, MP3, or M4A audio recording")
@@ -232,8 +333,12 @@ async def transcribe_answer(interview_id: int, file: UploadFile = File(...), db:
     return {"transcript": transcript}
 
 @app.post("/interviews/{interview_id}/finish", response_model=ReportOut)
-async def finish_interview(interview_id: int, db: Session = Depends(get_db)):
-    interview = get_interview(db, interview_id)
+async def finish_interview(
+    interview_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    interview = get_interview(db, interview_id, session)
     qa_pairs = []
     questions = db.query(models.Question).filter_by(interview_id=interview.id).order_by(models.Question.sequence).all()
     for question in questions:
@@ -292,16 +397,24 @@ async def finish_interview(interview_id: int, db: Session = Depends(get_db)):
     return report
 
 @app.get("/interviews/{interview_id}/report", response_model=ReportOut)
-def get_report(interview_id: int, db: Session = Depends(get_db)):
-    get_interview(db, interview_id)
+def get_report(
+    interview_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    get_interview(db, interview_id, session)
     report = db.get(models.Report, interview_id)
     if not report:
         raise HTTPException(404, "Report not yet available")
     return report
 
 @app.delete("/interviews/{interview_id}")
-async def delete_interview(interview_id: int, db: Session = Depends(get_db)):
-    interview = get_interview(db, interview_id)
+async def delete_interview(
+    interview_id: int,
+    db: Session = Depends(get_db),
+    session: SessionIdentity = Depends(require_session),
+):
+    interview = get_interview(db, interview_id, session)
     avatar_session = db.get(models.AvatarSession, interview.id)
     if avatar_session:
         await delete_agent(avatar_session.agent_id)

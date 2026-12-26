@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, JSON
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
@@ -15,6 +15,7 @@ class User(Base):
 class Profile(Base):
     __tablename__ = "profiles"
     id: Mapped[int] = mapped_column(primary_key=True)
+    owner_key: Mapped[Optional[str]] = mapped_column(String(128), index=True, nullable=True)
     name: Mapped[str] = mapped_column(String(100), index=True)
     role: Mapped[str] = mapped_column(String(100), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
@@ -28,6 +29,17 @@ class Resume(Base):
     corrected_summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     consent_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     profile: Mapped["Profile"] = relationship(back_populates="resumes")
+    file: Mapped[Optional["ResumeFile"]] = relationship(back_populates="resume", cascade="all, delete-orphan", uselist=False)
+
+class ResumeFile(Base):
+    __tablename__ = "resume_files"
+    resume_id: Mapped[int] = mapped_column(ForeignKey("resumes.id", ondelete="CASCADE"), primary_key=True)
+    filename: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(120))
+    file_size: Mapped[int] = mapped_column(Integer)
+    file_data: Mapped[bytes] = mapped_column(LargeBinary)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    resume: Mapped["Resume"] = relationship(back_populates="file")
 
 class Interview(Base):
     __tablename__ = "interviews"

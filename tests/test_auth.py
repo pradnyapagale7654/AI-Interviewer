@@ -19,6 +19,8 @@ def test_signup_and_login_require_matching_credentials():
     assert account["email"] == email
     assert account["name"] == "Test Account"
     assert "password" not in account
+    assert account["access_token"]
+    assert account["token_type"] == "bearer"
 
     login = client.post(
         "/auth/login",
@@ -26,6 +28,7 @@ def test_signup_and_login_require_matching_credentials():
     )
     assert login.status_code == 200
     assert login.json()["id"] == account["id"]
+    assert login.json()["access_token"]
 
     wrong_password = client.post(
         "/auth/login",
@@ -58,3 +61,12 @@ def test_signup_rejects_invalid_email_and_short_password():
 
     assert invalid_email.status_code == 422
     assert short_password.status_code == 422
+
+
+def test_demo_session_issues_bearer_token():
+    response = client.post("/auth/demo")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["is_demo"] is True
+    assert data["token_type"] == "bearer"
+    assert data["access_token"]
