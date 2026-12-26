@@ -7,27 +7,43 @@ _CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 html { scroll-behavior: smooth; }
-.stApp:has(.landing-page) { background: #fff; color: #1e293b; }
+.stApp:has(.landing-page) { background: #fff; color: #1e293b; color-scheme: light; }
 .stApp:has(.landing-page) .block-container {
     max-width: 1320px; padding: 1rem clamp(1rem, 4vw, 3.5rem) 3rem;
 }
-.stApp:has(.landing-page) [data-testid="stHeader"] { background: rgba(255,255,255,.86); }
-.stApp:has(.landing-page) .stMarkdown { font-family: 'DM Sans', sans-serif; }
+.stApp:has(.landing-page) [data-testid="stHeader"] { background: rgba(255,255,255,.92); color: #1e293b; }
+.stApp:has(.landing-page) .stMarkdown { font-family: 'DM Sans', sans-serif; color: #1e293b; }
 .stApp:has(.landing-page) h1, .stApp:has(.landing-page) h2, .stApp:has(.landing-page) h3 {
-    font-family: 'Manrope', 'DM Sans', sans-serif; letter-spacing: -.035em;
+    color: #0f172a; font-family: 'Manrope', 'DM Sans', sans-serif; letter-spacing: -.035em;
 }
 .stApp:has(.landing-page) [data-testid="stButton"] button {
     border-radius: 12px; min-height: 46px; padding: .65rem 1.15rem;
-    border: 1px solid #dbeafe; color: #1d4ed8; background: #fff;
-    font-weight: 700; transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    border: 1px solid #bfdbfe; color: #1d4ed8; background: #fff;
+    font-weight: 700; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
 }
-.stApp:has(.landing-page) [data-testid="stButton"] button:hover {
-    transform: translateY(-2px); box-shadow: 0 10px 24px rgba(37,99,235,.15); border-color: #93c5fd;
+.stApp:has(.landing-page) [data-testid="stButton"] button:hover,
+.stApp:has(.landing-page) [data-testid="stButton"] button:focus-visible {
+    transform: translateY(-2px); box-shadow: 0 10px 24px rgba(37,99,235,.15);
+    border-color: #60a5fa; background: #eff6ff; color: #1e40af; outline: none;
 }
-.stApp:has(.landing-page) [data-testid="stButton"] button[kind="primary"] {
-    color: white; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 0;
+.stApp:has(.landing-page) [data-testid="stButton"] button:active {
+    background: #dbeafe; color: #1e3a8a; border-color: #3b82f6;
+}
+.stApp:has(.landing-page) [data-testid="stButton"] button[kind="primary"],
+.stApp:has(.landing-page) button[data-testid*="primary"] {
+    color: #fff; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 1px solid #1d4ed8;
     box-shadow: 0 9px 20px rgba(37,99,235,.22);
 }
+.stApp:has(.landing-page) [data-testid="stButton"] button[kind="primary"]:hover,
+.stApp:has(.landing-page) button[data-testid*="primary"]:hover,
+.stApp:has(.landing-page) [data-testid="stButton"] button[kind="primary"]:focus-visible {
+    color: #fff; background: linear-gradient(135deg, #1d4ed8, #1e40af); border-color: #1e40af;
+    box-shadow: 0 12px 26px rgba(29,78,216,.28);
+}
+.stApp:has(.landing-page) [data-testid="stButton"] button[kind="primary"]:active {
+    color: #fff; background: #1e3a8a; border-color: #1e3a8a;
+}
+.stApp:has(.landing-page) [data-testid="stButton"] button p { color: inherit; }
 .landing-page { height: 0; overflow: hidden; }
 .lp-nav { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.3rem 0 1rem; }
 .lp-brand { display:flex; align-items:center; gap:.65rem; color:#0f172a; font:800 1.05rem 'Manrope',sans-serif; white-space:nowrap; }

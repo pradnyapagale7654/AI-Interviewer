@@ -15,20 +15,136 @@ st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 .block-container { max-width: 1100px; padding-top: 2rem; }
-.report-card { border: 1px solid #e5e7eb; border-radius: 14px; padding: 18px; background: #fff; }
+.report-card { border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; background: #fff; color: #0f172a; }
+.report-card b { color: #334155; }
+.report-card h3 { color: #0f172a; margin: .4rem 0 0; }
 .mock-avatar { height: 260px; border-radius: 16px; display:flex; align-items:center; justify-content:center;
 background: linear-gradient(135deg,#172554,#3b82f6); color:white; font-size:60px; }
-.stApp:has(.interview-ui) { background:#f8fafc; color:#1e293b; }
+.extracted-resume-box { max-height: 280px; overflow-y: auto; padding: 1rem 1.1rem; border: 1px solid #cbd5e1; border-radius: 12px; background: #ffffff; color: #1e293b; font-size: .9rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.uploaded-file-pill { display:inline-flex; align-items:center; gap:.45rem; margin:.25rem 0 .85rem; padding:.42rem .75rem; border:1px solid #bfdbfe; border-radius:999px; background:#eff6ff; color:#1e40af; font-size:.82rem; font-weight:600; }
+.stApp:has(.interview-ui) { background:#f8fafc; color:#1e293b; color-scheme:light; }
 .stApp:has(.interview-ui) .block-container { max-width:1120px; padding:1.25rem clamp(1rem,4vw,3rem) 3rem; }
-.stApp:has(.interview-ui) [data-testid="stHeader"] { background:rgba(248,250,252,.92); }
-.stApp:has(.interview-ui) .stMarkdown,.stApp:has(.interview-ui) label,.stApp:has(.interview-ui) p { font-family:'DM Sans',sans-serif; }
+.stApp:has(.interview-ui) [data-testid="stHeader"] { background:rgba(248,250,252,.94); color:#1e293b; }
+.stApp:has(.interview-ui) .stMarkdown,.stApp:has(.interview-ui) label,.stApp:has(.interview-ui) p { color:#1e293b; font-family:'DM Sans',sans-serif; }
+.stApp:has(.interview-ui) [data-testid="stCaptionContainer"],
+.stApp:has(.interview-ui) [data-testid="stCaptionContainer"] p { color:#475569!important; }
+.stApp:has(.interview-ui) [data-testid="stWidgetLabel"],
+.stApp:has(.interview-ui) [data-testid="stWidgetLabel"] p,
+.stApp:has(.interview-ui) [data-testid="stWidgetLabel"] label { color:#334155!important; font-weight:600; }
 .stApp:has(.interview-ui) h1,.stApp:has(.interview-ui) h2,.stApp:has(.interview-ui) h3 { color:#0f172a; font-family:'Manrope','DM Sans',sans-serif; letter-spacing:-.035em; }
-.stApp:has(.interview-ui) [data-testid="stTextInput"] input,.stApp:has(.interview-ui) [data-testid="stTextArea"] textarea { border:1px solid #dbe3ef; border-radius:11px; background:#fff; }
-.stApp:has(.interview-ui) [data-testid="stFileUploader"] section { border:1px dashed #93c5fd; border-radius:15px; background:#eff6ff80; }
+.stApp:has(.interview-ui) [data-testid="stTextInput"] [data-baseweb="input"],
+.stApp:has(.interview-ui) [data-testid="stTextInput"] [data-baseweb="base-input"],
+.stApp:has(.interview-ui) [data-testid="stTextArea"] [data-baseweb="textarea"],
+.stApp:has(.interview-ui) [data-testid="stTextArea"] [data-baseweb="base-input"] {
+    background:#fff!important; border-color:#cbd5e1!important; border-radius:11px!important; color:#1e293b!important;
+}
+.stApp:has(.interview-ui) [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+.stApp:has(.interview-ui) [data-testid="stTextArea"] [data-baseweb="textarea"]:focus-within {
+    border-color:#2563eb!important; box-shadow:0 0 0 3px #dbeafe!important;
+}
+.stApp:has(.interview-ui) [data-testid="stTextInput"] input,
+.stApp:has(.interview-ui) [data-testid="stTextArea"] textarea {
+    border-radius:11px; background:#fff!important; color:#0f172a!important; caret-color:#1d4ed8!important;
+    -webkit-text-fill-color:#0f172a!important;
+}
+.stApp:has(.interview-ui) [data-testid="stTextInput"] input::placeholder,
+.stApp:has(.interview-ui) [data-testid="stTextArea"] textarea::placeholder {
+    color:#64748b!important; -webkit-text-fill-color:#64748b!important; opacity:1!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"],
+.stApp:has(.interview-ui) [data-testid="stFileUploader"] section {
+    border:1.5px dashed #60a5fa!important; border-radius:15px!important; background:#eff6ff!important; color:#1e293b!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"] span,
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"] small,
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"] div,
+.stApp:has(.interview-ui) [data-testid="stFileUploader"] section span,
+.stApp:has(.interview-ui) [data-testid="stFileUploader"] section small {
+    color:#334155!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"] button,
+.stApp:has(.interview-ui) [data-testid="stFileUploader"] section button {
+    background:#fff!important; color:#1d4ed8!important; border:1px solid #93c5fd!important;
+    border-radius:10px!important; font-weight:700!important; min-height:40px; padding:.45rem 1rem!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"] button:hover,
+.stApp:has(.interview-ui) [data-testid="stFileUploader"] section button:hover,
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDropzone"] button:focus-visible {
+    background:#dbeafe!important; color:#1e3a8a!important; border-color:#3b82f6!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderFile"],
+.stApp:has(.interview-ui) [data-testid="stFileUploaderFileName"],
+.stApp:has(.interview-ui) [data-testid="stFileUploaderFile"] small {
+    color:#0f172a!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDeleteBtn"] button {
+    background:transparent!important; color:#475569!important; border:0!important; min-height:auto!important;
+}
+.stApp:has(.interview-ui) [data-testid="stFileUploaderDeleteBtn"] button:hover {
+    background:#fee2e2!important; color:#b91c1c!important;
+}
+.stApp:has(.interview-ui) [data-testid="stRadio"] label,
+.stApp:has(.interview-ui) [data-testid="stRadio"] label p,
+.stApp:has(.interview-ui) [data-testid="stCheckbox"] label,
+.stApp:has(.interview-ui) [data-testid="stCheckbox"] label p { color:#1e293b!important; }
+.stApp:has(.interview-ui) [data-testid="stExpander"] details {
+    border:1px solid #cbd5e1; border-radius:12px; background:#fff; color:#1e293b;
+}
+.stApp:has(.interview-ui) [data-testid="stExpander"] summary,
+.stApp:has(.interview-ui) [data-testid="stExpander"] summary span,
+.stApp:has(.interview-ui) [data-testid="stExpander"] summary p {
+    color:#0f172a!important; font-weight:600;
+}
+.stApp:has(.interview-ui) [data-testid="stExpander"] summary:hover {
+    background:#eff6ff!important; color:#1e40af!important;
+}
 .stApp:has(.interview-ui) [data-testid="stAlert"] { border-radius:13px; }
-.stApp:has(.interview-ui) [data-testid="stButton"] button,.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button { border-radius:11px; min-height:43px; border-color:#dbeafe; font-weight:700; transition:transform .18s ease,box-shadow .18s ease; }
-.stApp:has(.interview-ui) [data-testid="stButton"] button:hover,.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button:hover { transform:translateY(-1px); box-shadow:0 8px 20px #2563eb18; }
-.stApp:has(.interview-ui) [data-testid="stButton"] button[kind="primary"],.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button[kind="primary"] { color:#fff; background:linear-gradient(135deg,#2563eb,#1d4ed8); border:0; }
+.stApp:has(.interview-ui) [data-testid="stMetricValue"],
+.stApp:has(.interview-ui) [data-testid="stMetricLabel"] p { color:#0f172a!important; }
+.stApp:has(.interview-ui) [data-testid="stButton"] button,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button {
+    border-radius:11px; min-height:43px; border:1px solid #bfdbfe!important;
+    background:#fff!important; color:#1d4ed8!important; font-weight:700;
+    transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease;
+}
+.stApp:has(.interview-ui) [data-testid="stButton"] button:hover,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button:hover,
+.stApp:has(.interview-ui) [data-testid="stButton"] button:focus-visible,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button:focus-visible {
+    background:#eff6ff!important; color:#1e40af!important; border-color:#60a5fa!important;
+    transform:translateY(-1px); box-shadow:0 8px 20px #2563eb18!important; outline:none;
+}
+.stApp:has(.interview-ui) [data-testid="stButton"] button:active,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button:active {
+    background:#dbeafe!important; color:#1e3a8a!important; border-color:#3b82f6!important;
+}
+.stApp:has(.interview-ui) [data-testid="stButton"] button[kind="primary"],
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button[kind="primary"],
+.stApp:has(.interview-ui) button[data-testid*="primary"] {
+    color:#fff!important; background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;
+    border:1px solid #1d4ed8!important;
+}
+.stApp:has(.interview-ui) [data-testid="stButton"] button[kind="primary"]:hover,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button[kind="primary"]:hover,
+.stApp:has(.interview-ui) button[data-testid*="primary"]:hover,
+.stApp:has(.interview-ui) [data-testid="stButton"] button[kind="primary"]:focus-visible,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button[kind="primary"]:focus-visible {
+    color:#fff!important; background:linear-gradient(135deg,#1d4ed8,#1e40af)!important;
+    border-color:#1e40af!important; box-shadow:0 10px 22px #1d4ed838!important;
+}
+.stApp:has(.interview-ui) [data-testid="stButton"] button[kind="primary"]:active,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button[kind="primary"]:active {
+    color:#fff!important; background:#1e3a8a!important; border-color:#1e3a8a!important;
+}
+.stApp:has(.interview-ui) [data-testid="stButton"] button p,
+.stApp:has(.interview-ui) [data-testid="stFormSubmitButton"] button p { color:inherit!important; }
+[data-baseweb="select"] > div { background:#fff!important; color:#1e293b!important; border-color:#cbd5e1!important; }
+[data-baseweb="select"] > div:hover, [data-baseweb="select"] > div:focus-within { border-color:#2563eb!important; }
+[data-baseweb="popover"] [role="listbox"], [data-baseweb="menu"] { background:#fff!important; color:#1e293b!important; border:1px solid #e2e8f0!important; }
+[data-baseweb="popover"] [role="option"], [data-baseweb="menu"] li { background:#fff!important; color:#1e293b!important; }
+[data-baseweb="popover"] [role="option"]:hover,
+[data-baseweb="popover"] [role="option"][aria-selected="true"],
+[data-baseweb="menu"] li:hover { background:#eff6ff!important; color:#1d4ed8!important; }
 .interview-ui { height:0; overflow:hidden; }
 .interview-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 1rem; margin:.4rem 0 1.25rem; border:1px solid #e2e8f0; border-radius:15px; background:#fff; box-shadow:0 4px 14px #0f172a08; }
 .interview-brand { display:flex; align-items:center; gap:.65rem; color:#0f172a; font:800 1rem 'Manrope','DM Sans',sans-serif; }
@@ -55,7 +171,7 @@ background: linear-gradient(135deg,#172554,#3b82f6); color:white; font-size:60px
 </style>
 """, unsafe_allow_html=True)
 
-for key, default in {"profile_id": None, "resume_id": None, "interview_id": None, "question": None, "question_audio": None, "question_audio_id": None, "video_agent": None, "video_agent_interview_id": None, "step": 0, "mode": None, "app_view": "landing", "authenticated": False, "demo_mode": False, "auth_token": None, "auth_user_id": None, "auth_user_name": None, "auth_user_email": None, "last_priya_question_id": None}.items():
+for key, default in {"profile_id": None, "resume_id": None, "resume_filename": None, "resume_extracted_text": "", "interview_id": None, "question": None, "question_audio": None, "question_audio_id": None, "video_agent": None, "video_agent_interview_id": None, "step": 0, "mode": None, "app_view": "landing", "authenticated": False, "demo_mode": False, "auth_token": None, "auth_user_id": None, "auth_user_name": None, "auth_user_email": None, "last_priya_question_id": None}.items():
     if key not in st.session_state:
         st.session_state[key] = default
 
@@ -212,6 +328,12 @@ if st.session_state.step == 0:
 elif st.session_state.step == 1:
     st.subheader("Upload your resume")
     uploaded = st.file_uploader("PDF or DOCX", type=["pdf", "docx"])
+    if uploaded:
+        file_kb = len(uploaded.getvalue()) / 1024
+        st.markdown(
+            f'<div class="uploaded-file-pill">📄 Selected: {html.escape(uploaded.name)} &nbsp;·&nbsp; {file_kb:.1f} KB</div>',
+            unsafe_allow_html=True,
+        )
     consent = st.checkbox("I consent to sending my resume and, if selected, interview audio/video to the configured external providers for this practice session")
     if st.button("Analyze resume", type="primary", use_container_width=True):
         if not uploaded:
@@ -224,13 +346,26 @@ elif st.session_state.step == 1:
             resume = api("POST", "/resumes", data=data, files=files)
             if resume:
                 st.session_state.resume_id = resume["id"]
-                st.session_state.resume_summary = resume.get("corrected_summary") or resume.get("extracted_text", "")
+                st.session_state.resume_filename = uploaded.name
+                st.session_state.resume_extracted_text = resume.get("extracted_text", "")
+                st.session_state.resume_summary = resume.get("corrected_summary") or st.session_state.resume_extracted_text
                 st.session_state.step = 2
                 st.rerun()
 
 elif st.session_state.step == 2:
     st.subheader("Review extracted resume summary")
-    # Retrieve by re-upload? The API's correction response can be obtained only after upload in UI state.
+    if st.session_state.get("resume_filename"):
+        st.markdown(
+            f'<div class="uploaded-file-pill">📄 Uploaded file: {html.escape(st.session_state.resume_filename)}</div>',
+            unsafe_allow_html=True,
+        )
+    extracted_text = st.session_state.get("resume_extracted_text") or st.session_state.get("resume_summary", "")
+    if extracted_text:
+        with st.expander("View extracted resume content", expanded=True):
+            st.markdown(
+                f'<div class="extracted-resume-box">{html.escape(extracted_text)}</div>',
+                unsafe_allow_html=True,
+            )
     corrected = st.text_area("Correct or minimize the information to share", value=st.session_state.get("resume_summary", ""), height=280)
     st.caption("You can edit this summary before it is sent to the interview provider.")
     if st.button("Save review", type="primary", use_container_width=True):
@@ -408,8 +543,9 @@ elif st.session_state.step == 5:
             st.warning("This was an incomplete session; the report is based only on answered questions.")
     c1, c2 = st.columns(2)
     if c1.button("Start another interview"):
-        for key in ["profile_id", "resume_id", "interview_id", "question", "resume_summary", "report"]:
+        for key in ["profile_id", "resume_id", "resume_filename", "interview_id", "question", "resume_summary", "report"]:
             st.session_state[key] = None
+        st.session_state.resume_extracted_text = ""
         st.session_state.mode = None
         st.session_state.question_audio = None
         st.session_state.question_audio_id = None

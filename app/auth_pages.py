@@ -9,19 +9,77 @@ AUTH_API_URL = f"{API_BASE_URL}/auth"
 _AUTH_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-.stApp:has(.auth-page) { background:#f8fafc; color:#1e293b; }
+.stApp:has(.auth-page) { background:#f8fafc; color:#1e293b; color-scheme:light; }
 .stApp:has(.auth-page) .block-container { max-width:1120px;padding:1.6rem clamp(1rem,4vw,3rem) 3rem; }
-.stApp:has(.auth-page) [data-testid="stHeader"] { background:rgba(248,250,252,.9); }
-.stApp:has(.auth-page) .stMarkdown { font-family:'DM Sans',sans-serif; }
-.stApp:has(.auth-page) h1,.stApp:has(.auth-page) h2,.stApp:has(.auth-page) h3 { font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em; }
-.stApp:has(.auth-page) [data-testid="stTextInput"] input { height:3rem;border-radius:11px;border:1px solid #dbe3ef;background:#fff; }
-.stApp:has(.auth-page) [data-testid="stWidgetLabel"],.stApp:has(.auth-page) [data-testid="stWidgetLabel"] p,.stApp:has(.auth-page) [data-testid="stWidgetLabel"] label { color:#334155!important; }
-.stApp:has(.auth-page) [data-testid="stTextInput"] input:focus { border-color:#60a5fa;box-shadow:0 0 0 3px #dbeafe; }
-.stApp:has(.auth-page) [data-testid="stButton"] button,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button { min-height:45px;border:1px solid #bfdbfe!important;border-radius:11px!important;background:#fff!important;color:#1d4ed8!important;font-weight:700;transition:transform .2s ease,box-shadow .2s ease; }
-.stApp:has(.auth-page) [data-testid="stButton"] button:hover,.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button:hover { transform:translateY(-1px);box-shadow:0 9px 20px #2563eb1c; }
-.stApp:has(.auth-page) [data-testid="stButton"] button[kind*="primary"],.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind*="primary"] { color:#fff!important;background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;border:0!important;box-shadow:0 8px 18px #2563eb30; }
-.stApp:has(.auth-page) [data-testid="stTextInput"] input { color:#1e293b!important; }
-.stApp:has(.auth-page) [data-testid="stTextInput"] input::placeholder { color:#94a3b8!important;opacity:1; }
+.stApp:has(.auth-page) [data-testid="stHeader"] { background:rgba(248,250,252,.94); color:#1e293b; }
+.stApp:has(.auth-page) .stMarkdown { font-family:'DM Sans',sans-serif; color:#1e293b; }
+.stApp:has(.auth-page) h1,.stApp:has(.auth-page) h2,.stApp:has(.auth-page) h3 { color:#0f172a; font-family:'Manrope','DM Sans',sans-serif;letter-spacing:-.035em; }
+.stApp:has(.auth-page) [data-testid="stForm"] { border:0; padding:0; background:transparent; }
+.stApp:has(.auth-page) [data-testid="stWidgetLabel"],
+.stApp:has(.auth-page) [data-testid="stWidgetLabel"] p,
+.stApp:has(.auth-page) [data-testid="stWidgetLabel"] label,
+.stApp:has(.auth-page) label { color:#334155!important; font-weight:600; font-size:.9rem; }
+.stApp:has(.auth-page) [data-testid="stTooltipIcon"] button,
+.stApp:has(.auth-page) [data-testid="stTooltipIcon"] svg { color:#64748b!important; fill:#64748b!important; }
+.stApp:has(.auth-page) [data-testid="stTextInput"] [data-baseweb="input"],
+.stApp:has(.auth-page) [data-testid="stTextInput"] [data-baseweb="base-input"] {
+    background:#fff!important; border-color:#cbd5e1!important; border-radius:11px!important; color:#1e293b!important;
+}
+.stApp:has(.auth-page) [data-testid="stTextInput"] [data-baseweb="input"]:focus-within {
+    border-color:#2563eb!important; box-shadow:0 0 0 3px #dbeafe!important;
+}
+.stApp:has(.auth-page) [data-testid="stTextInput"] input {
+    height:2.95rem; border-radius:11px; background:#fff!important; color:#0f172a!important; caret-color:#1d4ed8!important;
+    -webkit-text-fill-color:#0f172a!important;
+}
+.stApp:has(.auth-page) [data-testid="stTextInput"] input::placeholder {
+    color:#64748b!important; -webkit-text-fill-color:#64748b!important; opacity:1!important;
+}
+.stApp:has(.auth-page) [data-testid="stTextInput"] button {
+    background:transparent!important; color:#475569!important; border:0!important; box-shadow:none!important;
+}
+.stApp:has(.auth-page) [data-testid="stTextInput"] button:hover,
+.stApp:has(.auth-page) [data-testid="stTextInput"] button:focus {
+    background:#eff6ff!important; color:#1d4ed8!important;
+}
+.stApp:has(.auth-page) [data-testid="stTextInput"] button svg { fill:currentColor!important; }
+.stApp:has(.auth-page) [data-testid="stButton"] button,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button {
+    min-height:45px; border:1px solid #bfdbfe!important; border-radius:11px!important;
+    background:#fff!important; color:#1d4ed8!important; font-weight:700;
+    transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease;
+}
+.stApp:has(.auth-page) [data-testid="stButton"] button:hover,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button:hover,
+.stApp:has(.auth-page) [data-testid="stButton"] button:focus-visible,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button:focus-visible {
+    background:#eff6ff!important; color:#1e40af!important; border-color:#60a5fa!important;
+    transform:translateY(-1px); box-shadow:0 9px 20px #2563eb1c!important; outline:none;
+}
+.stApp:has(.auth-page) [data-testid="stButton"] button:active,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button:active {
+    background:#dbeafe!important; color:#1e3a8a!important; border-color:#3b82f6!important;
+}
+.stApp:has(.auth-page) [data-testid="stButton"] button[kind*="primary"],
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind*="primary"],
+.stApp:has(.auth-page) button[data-testid*="primary"] {
+    color:#fff!important; background:linear-gradient(135deg,#2563eb,#1d4ed8)!important;
+    border:1px solid #1d4ed8!important; box-shadow:0 8px 18px #2563eb30;
+}
+.stApp:has(.auth-page) [data-testid="stButton"] button[kind*="primary"]:hover,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind*="primary"]:hover,
+.stApp:has(.auth-page) button[data-testid*="primary"]:hover,
+.stApp:has(.auth-page) [data-testid="stButton"] button[kind*="primary"]:focus-visible,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind*="primary"]:focus-visible {
+    color:#fff!important; background:linear-gradient(135deg,#1d4ed8,#1e40af)!important;
+    border-color:#1e40af!important; box-shadow:0 10px 22px #1d4ed840!important;
+}
+.stApp:has(.auth-page) [data-testid="stButton"] button[kind*="primary"]:active,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button[kind*="primary"]:active {
+    color:#fff!important; background:#1e3a8a!important; border-color:#1e3a8a!important;
+}
+.stApp:has(.auth-page) [data-testid="stButton"] button p,
+.stApp:has(.auth-page) [data-testid="stFormSubmitButton"] button p { color:inherit!important; }
 .stApp:has(.auth-page) [data-testid="stVerticalBlockBorderWrapper"] { border:1px solid #e2e8f0;border-radius:22px;background:#fff;box-shadow:0 24px 65px #0f172a10;padding:1.25rem 1.5rem; }
 .auth-page { height:0;overflow:hidden; }
 .auth-brand { display:flex;align-items:center;gap:.65rem;color:#0f172a;font:800 1.03rem 'Manrope',sans-serif; }
@@ -31,16 +89,16 @@ _AUTH_CSS = """
 .auth-eyebrow { display:inline-block;border:1px solid #dbeafe;border-radius:999px;padding:.42rem .75rem;background:#eff6ff;color:#1d4ed8;font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase; }
 .auth-story h1 { max-width:500px;margin:1.1rem 0 .85rem;color:#0f172a;font:800 clamp(2.1rem,4vw,3.15rem)/1.13 'Manrope',sans-serif;letter-spacing:-.05em; }
 .auth-story h1 span { color:#2563eb; }
-.auth-story > p { max-width:480px;color:#64748b;font-size:.98rem;line-height:1.75; }
+.auth-story > p { max-width:480px;color:#475569;font-size:.98rem;line-height:1.75; }
 .auth-perks { display:grid;gap:.8rem;margin-top:1.7rem; }
-.auth-perk { display:flex;align-items:center;gap:.75rem;color:#475569;font-size:.84rem;font-weight:600; }
+.auth-perk { display:flex;align-items:center;gap:.75rem;color:#334155;font-size:.84rem;font-weight:600; }
 .auth-perk i { display:grid;place-items:center;flex:0 0 31px;width:31px;height:31px;border-radius:10px;background:#dbeafe;color:#1d4ed8;font-style:normal; }
 .auth-card { margin-bottom:.9rem; }
 .auth-card h2 { margin:0 0 .35rem;color:#0f172a;font:800 1.55rem 'Manrope',sans-serif; }
-.auth-card > p { margin:0 0 1.35rem;color:#64748b;font-size:.86rem; }
-.auth-secure { display:flex;align-items:center;gap:.5rem;margin-top:.9rem;color:#94a3b8;font-size:.72rem; }
-.auth-switch { margin-top:1rem;padding-top:1rem;border-top:1px solid #f1f5f9;color:#64748b;font-size:.8rem;text-align:center; }
-.auth-footnote { max-width:1000px;margin:2.5rem auto 0;padding-top:1rem;border-top:1px solid #e2e8f0;color:#94a3b8;font-size:.7rem;text-align:center; }
+.auth-card > p { margin:0 0 1.35rem;color:#475569;font-size:.86rem; }
+.auth-secure { display:flex;align-items:center;gap:.5rem;margin-top:.9rem;color:#64748b;font-size:.74rem; }
+.auth-switch { margin-top:1rem;padding-top:1rem;border-top:1px solid #f1f5f9;color:#475569;font-size:.82rem;text-align:center; }
+.auth-footnote { max-width:1000px;margin:2.5rem auto 0;padding-top:1rem;border-top:1px solid #e2e8f0;color:#64748b;font-size:.74rem;text-align:center; }
 @media(max-width:760px) { .auth-layout { grid-template-columns:1fr;gap:1.2rem;margin:2rem auto 0; }.auth-story { padding:0; }.auth-story h1 { font-size:2.4rem; }.auth-perks { grid-template-columns:1fr 1fr; }.auth-card { padding:1.4rem; } }
 @media(max-width:460px) { .auth-perks { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
